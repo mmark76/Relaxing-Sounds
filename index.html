@@ -578,6 +578,44 @@ body {
       .analytics-consent-actions { flex-wrap: wrap; }
       .analytics-consent-actions button:not(.analytics-consent-close) { flex: 1 1 140px; }
     }
+      .analytics-consent .analytics-notice-details {
+      display: none;
+    }
+
+    @media (max-width: 700px) {
+      .analytics-consent[data-analytics-expanded="false"]:not([hidden]) {
+        align-items: center;
+        flex-direction: row;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 4px 8px;
+      }
+
+      .analytics-consent[data-analytics-expanded="false"] .analytics-notice-copy {
+        display: none;
+      }
+
+      .analytics-consent[data-analytics-expanded="false"] .analytics-notice-details {
+        display: inline-flex;
+        min-width: 0;
+        min-height: 44px;
+        align-items: center;
+        padding: 4px 6px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 0.875rem;
+        text-align: left;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+
+      .analytics-consent .analytics-consent-actions button {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
   </style>
 
 <script async src="https://analytics.markellosecosystem.com/v1/script.js"></script>
@@ -606,6 +644,7 @@ body {
   function installAnalyticsNotice() {
     const notice = document.createElement("aside");
     notice.className = "analytics-consent";
+    notice.dataset.analyticsExpanded = "false";
     notice.setAttribute("role", "status");
     notice.setAttribute("aria-labelledby", "analyticsNoticeTitle");
 
@@ -632,9 +671,27 @@ body {
       rememberNoticeDismissal();
     });
 
+    copy.id = "analyticsNoticeCopy";
+    copy.className = "analytics-notice-copy";
+    title.tabIndex = -1;
+    const details = document.createElement("button");
+    details.type = "button";
+    details.className = "analytics-notice-details";
+    details.textContent = "Analytics information";
+    details.setAttribute("aria-controls", copy.id);
+    details.setAttribute("aria-expanded", "false");
+    function expandDetails() {
+      notice.dataset.analyticsExpanded = "true";
+      details.setAttribute("aria-expanded", "true");
+    }
+    details.addEventListener("click", function () {
+      expandDetails();
+      title.focus({ preventScroll: true });
+    });
+
     copy.append(title, description);
     actions.append(close);
-    notice.append(copy, actions);
+    notice.append(details, copy, actions);
     notice.hidden = wasNoticeDismissed();
     document.body.appendChild(notice);
 
@@ -646,6 +703,7 @@ body {
       reopen.textContent = "Analytics information";
       reopen.addEventListener("click", function () {
         notice.hidden = false;
+        expandDetails();
         close.focus();
       });
       footer.appendChild(reopen);
